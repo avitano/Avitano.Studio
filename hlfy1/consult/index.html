@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Hair loss consultation | DoktorABC (concept by Ofir Avitan)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The consultation, as a short conversation rather than a form. Standalone mobile page, embedded in a
+     phone frame on the assignment page (it tells the parent which screen is showing, so the page can
+     show the reasoning next to it). Data-driven: SCREENS below. Nothing is preselected; the playback,
+     the summary and the options are built from the real answers. The parent page can fill the example
+     person ({type:'fill'} message). -->
+<style>
+:root { --ink:#0f1d3a; --ink-2:#3c4a68; --ink-3:#5f6a82; --green:#2f9e6b; --green-deep:#1d7a51; --lime:#8cbc3c; --mist:#f3f6f9; --line:#e3e8ef; --warn:#b45309; --pad:22px; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { height:100%; }
+body { font-family:Poppins,system-ui,sans-serif; color:var(--ink); background:#fff; -webkit-font-smoothing:antialiased; overflow:hidden; }
+img { display:block; max-width:100%; height:auto; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; text-align:left; }
+.app { position:fixed; inset:0; display:flex; flex-direction:column; }
+.top { flex:none; padding:14px var(--pad) 10px; padding-top:max(14px, env(safe-area-inset-top)); }
+.top-row { display:flex; align-items:center; gap:12px; min-height:36px; }
+.back { width:36px; height:36px; border-radius:999px; display:grid; place-items:center; background:var(--mist); transition:opacity .2s; }
+.back[disabled] { opacity:0; pointer-events:none; }
+#stage [data-k], #stage [data-zone], #stage [data-sw], #stage [data-go], #stage [data-pick], #stage textarea, #stage input { cursor:default; pointer-events:none; } #stage [data-sheet] { pointer-events:auto; cursor:pointer; }
+.restart { margin-left:8px; } .restart[hidden] { display:none; }
+.close { margin-left:auto; }
+.back svg { width:18px; height:18px; }
+.sect { font-size:13px; font-weight:600; color:var(--ink-3); }
+.sect b { color:var(--ink); font-weight:600; }
+.close { margin-left:auto; font-size:13px; color:var(--ink-3); }
+.bar { height:4px; margin-top:12px; border-radius:999px; background:var(--mist); overflow:hidden; }
+.bar i { display:block; height:100%; width:0; border-radius:999px; background:var(--green); transition:width .5s cubic-bezier(.2,.8,.2,1); }
+.stage { position:relative; flex:1; overflow:hidden; }
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; overflow-y:auto; padding:10px var(--pad) 130px; scrollbar-width:none; }
+.screen::-webkit-scrollbar { display:none; }
+.screen > * { flex-shrink:0; }
+.screen.enter { animation:in .45s cubic-bezier(.2,.8,.2,1) both; }
+.screen.enter-back { animation:inb .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes in { from { opacity:0; transform:translateX(28px); } to { opacity:1; transform:none; } }
+@keyframes inb { from { opacity:0; transform:translateX(-28px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .screen.enter, .screen.enter-back { animation:none; } }
+.kicker { font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--green-deep); }
+.q { font-family:Poppins,sans-serif; font-weight:600; font-size:27px; line-height:1.06; letter-spacing:-.03em; margin-top:8px; }
+.q-sm { font-size:24px; }
+.help { font-size:15px; line-height:1.45; color:var(--ink-2); margin-top:10px; }
+.why { margin-top:14px; font-size:13px; line-height:1.45; color:var(--ink-3); display:flex; gap:8px; }
+.why svg { flex:none; width:16px; height:16px; margin-top:1px; color:var(--green-deep); }
+.opts { display:grid; gap:10px; margin-top:22px; }
+.opt { position:relative; display:flex; align-items:center; gap:14px; width:100%; padding:16px; border-radius:18px; background:#fff; box-shadow:inset 0 0 0 1.5px var(--line); font-size:16px; font-weight:500; transition:box-shadow .2s, background .2s, transform .15s; }
+.opt:active { transform:scale(.985); }
+.opt small { display:block; font-size:13px; font-weight:400; color:var(--ink-3); margin-top:2px; }
+.opt .ic { flex:none; width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:var(--mist); }
+.opt .ic svg { width:22px; height:22px; color:var(--ink); }
+.opt .tick { margin-left:auto; flex:none; width:24px; height:24px; border-radius:999px; box-shadow:inset 0 0 0 1.5px #c6cfdc; display:grid; place-items:center; transition:all .2s; }
+.opt.sq .tick, .tile.sq .tick { border-radius:8px; }
+.tile .tick { border-radius:999px; }
+.opt .tick svg { width:14px; height:14px; color:#fff; opacity:0; }
+.opt.on { background:#f1faf5; box-shadow:inset 0 0 0 2px var(--green); }
+.opt.on .tick { background:var(--green); box-shadow:none; }
+.opt.on .tick svg { opacity:1; }
+.opt.none { justify-content:center; font-weight:600; }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px; }
+.tile { position:relative; display:flex; flex-direction:column; align-items:flex-start; padding:12px 12px 14px; border-radius:20px; background:var(--mist); box-shadow:inset 0 0 0 1.5px transparent; transition:all .2s; min-height:170px; }
+.tile img { width:100%; height:92px; object-fit:contain; margin-bottom:8px; background:#f0f2f4; border-radius:12px; }
+.tile b { font-size:15px; }
+.tile span { font-size:12px; color:var(--ink-3); margin-top:2px; }
+.tile .tick { position:absolute; top:10px; right:10px; width:22px; height:22px; background:#fff; box-shadow:inset 0 0 0 1.5px #c6cfdc; display:grid; place-items:center; }
+.tile .tick svg { width:13px; height:13px; color:#fff; opacity:0; }
+.tile.on { background:#f1faf5; box-shadow:inset 0 0 0 2px var(--green); }
+.tile.on .tick { background:var(--green); box-shadow:none; }
+.tile.on .tick svg { opacity:1; }
+.tile.wide { grid-column:span 2; min-height:0; flex-direction:row; align-items:center; gap:12px; }
+.note { margin-top:14px; padding:14px; border-radius:16px; background:var(--mist); }
+.note[hidden] { display:none; }
+.note-q { display:block; font-size:14px; font-weight:600; }
+.note-q em { font-style:normal; font-weight:400; color:var(--ink-3); }
+.note textarea { display:block; width:100%; margin-top:10px; padding:12px 14px; border:0; border-radius:12px; background:#fff; box-shadow:inset 0 0 0 1.5px var(--line); font:400 15px/1.4 Poppins,system-ui,sans-serif; color:var(--ink); resize:none; }
+.note textarea:focus { outline:none; box-shadow:inset 0 0 0 2px var(--green); }
+.note-h { display:block; margin-top:8px; font-size:12px; color:var(--ink-3); }
+.note.dark { display:block; margin-top:22px; background:rgb(255 255 255 / .06); }
+.note.dark .note-q { color:#fff; } .note.dark .note-q em, .note.dark .note-h { color:rgb(255 255 255 / .55); }
+.note.dark textarea { background:rgb(255 255 255 / .08); color:#fff; box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .15); }
+.note.dark textarea::placeholder { color:rgb(255 255 255 / .4); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+.chip { padding:11px 15px; border-radius:999px; font-size:15px; font-weight:500; box-shadow:inset 0 0 0 1.5px var(--line); transition:all .2s; }
+.chip.on { background:#effaf4; color:var(--green-deep); box-shadow:inset 0 0 0 2px var(--green); }
+.chip .chk { display:none; } .chip.on .chk { display:inline-grid; place-items:center; width:16px; height:16px; margin:-2px 6px 0 -4px; vertical-align:middle; border-radius:5px; background:var(--green); }
+.chip.on .chk svg { width:11px; height:11px; color:#fff; }
+.opt.none.on { justify-content:center; }
+.sub { margin-top:28px; font-family:Poppins,sans-serif; font-size:19px; font-weight:700; letter-spacing:-.015em; }
+.seg { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:12px; padding:5px; border-radius:16px; background:var(--mist); }
+.seg button { padding:10px 2px; border-radius:12px; font-size:12.5px; white-space:nowrap; letter-spacing:-.01em; font-weight:500; text-align:center; color:var(--ink-2); transition:all .2s; }
+.seg button.on { background:#effaf4; color:var(--green-deep); box-shadow:inset 0 0 0 2px var(--green); font-weight:600; }
+.dock { position:absolute; left:0; right:0; bottom:0; padding:16px var(--pad); padding-bottom:max(18px, env(safe-area-inset-bottom)); background:linear-gradient(rgb(255 255 255 / 0), #fff 30%); z-index:5; }
+.cta { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:56px; border-radius:999px; font-size:17px; font-weight:600; color:#fff; background:var(--green-deep); box-shadow:0 12px 26px -14px rgb(29 122 81 / .8); text-align:center; transition:background .2s, opacity .2s; }
+.cta.green { }
+.cta[disabled] { background:#d5dbe4; box-shadow:none; cursor:default; }
+.ghost { display:block; width:100%; margin-top:10px; text-align:center; font-size:14px; font-weight:500; color:var(--ink-3); }
+/* intro */
+.intro-vis { margin:6px -10px 0; border-radius:26px; background:#f0f2f4; } /* wireframe placeholder, not an illustration */
+.intro-vis img { width:100%; }
+.promise { display:grid; gap:14px; margin-top:22px; }
+.promise div { display:grid; grid-template-columns:28px 1fr; gap:12px; font-size:15px; line-height:1.4; color:var(--ink-2); }
+.promise b { color:var(--ink); display:block; font-size:16px; }
+.promise i { font-style:normal; color:var(--green-deep); }
+.promise i svg { width:22px; height:22px; margin-top:1px; }
+/* head map */
+.head-wrap { position:relative; margin:18px auto 0; width:250px; }
+.head-wrap svg { display:block; width:100%; }
+.zone { fill:rgb(255 255 255 / 0); stroke:rgb(255 255 255 / .35); stroke-width:1.2; stroke-dasharray:3 3; cursor:pointer; transition:fill .25s, stroke .25s; }
+.zone:hover { fill:rgb(255 255 255 / .1); } /* the map is a wireframe: grays only */
+.zone.on { fill:rgb(255 255 255 / .55); stroke:#fff; stroke-width:2; stroke-dasharray:none; }
+.zone-label { font-size:11px; font-weight:600; fill:var(--ink-3); pointer-events:none; font-family:Poppins,sans-serif; }
+.picked { text-align:center; margin-top:8px; font-size:14px; font-weight:500; color:var(--ink-2); min-height:20px; }
+/* stop */
+.stop-ic { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; background:#fff3e6; color:var(--warn); margin-top:8px; }
+.stop-ic svg { width:26px; height:26px; }
+.quote { margin-top:16px; padding:14px 16px; border-radius:16px; background:var(--mist); font-size:15px; }
+.quote span { color:var(--ink-3); display:block; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-bottom:4px; }
+/* playback */
+.heard-big { margin-top:18px; font-family:Poppins,sans-serif; font-size:28px; line-height:1.22; letter-spacing:-.02em; color:rgb(255 255 255 / .55); font-weight:600; }
+.heard-big b { color:#fff; font-weight:700; background:linear-gradient(transparent 62%, rgb(47 158 107 / .55) 62%); animation:hl .6s both; }
+.heard-big b:nth-of-type(2) { animation-delay:.25s; } .heard-big b:nth-of-type(3) { animation-delay:.5s; } .heard-big b:nth-of-type(4) { animation-delay:.75s; } .heard-big b:nth-of-type(5) { animation-delay:1s; }
+@keyframes hl { from { background-size:0 100%; } to { background-size:100% 100%; } }
+.heard-big b { background-repeat:no-repeat; }
+.heard-after { margin-top:18px; font-size:16px; line-height:1.5; color:rgb(255 255 255 / .75); }
+.who { display:flex; align-items:center; gap:8px; margin-top:22px; font-size:13px; font-weight:600; color:#9fe0bd; }
+.who svg { width:16px; height:16px; }
+body.dark, body.dark .app { background:var(--ink); color:#fff; }
+body.dark .back { background:rgb(255 255 255 / .1); color:#fff; }
+body.dark .sect b, body.dark .close { color:rgb(255 255 255 / .7); }
+body.dark .bar { background:rgb(255 255 255 / .12); }
+body.dark .dock { background:linear-gradient(rgb(15 29 58 / 0), var(--ink) 30%); }
+body.dark .cta { background:#fff; color:var(--ink); }
+body.dark .edit { color:#9fe0bd; }
+.heard { margin-top:20px; padding:20px; border-radius:24px; background:linear-gradient(160deg,#13284f,var(--ink)); color:#fff; }
+.heard p { font-size:18px; line-height:1.5; color:rgb(255 255 255 / .8); }
+.heard p b { color:#fff; font-weight:600; }
+.heard .who { display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:13px; font-weight:600; color:#9fe0bd; }
+.heard .who svg { width:18px; height:18px; }
+.edit { margin-top:12px; font-size:14px; font-weight:600; color:var(--green-deep); }
+/* health switches */
+.list { margin-top:18px; border-radius:20px; background:var(--mist); padding:4px 16px; }
+.row { display:grid; grid-template-columns:minmax(0,1fr) 48px; align-items:center; gap:14px; width:100%; padding:13px 0; font-size:15px; border-bottom:1px solid #e1e7ef; }
+.row:last-child { border-bottom:0; }
+.sw { flex:none; width:48px; height:28px; border-radius:999px; background:#cfd6e0; position:relative; transition:background .2s; }
+.sw::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:999px; background:#fff; box-shadow:0 2px 6px rgb(0 0 0 / .2); transition:transform .2s; }
+.sw.on { background:var(--green); }
+.sw.on::after { transform:translateX(20px); }
+/* results */
+.res { margin-top:14px; border-radius:24px; background:#fff; box-shadow:inset 0 0 0 1.5px var(--line); overflow:hidden; transition:box-shadow .2s; cursor:pointer; }
+.res { position:relative; }
+.res.on { box-shadow:inset 0 0 0 2px var(--green); background:#f7fcf9; }
+.res-radio { position:absolute; top:16px; right:16px; width:24px; height:24px; border-radius:999px; box-shadow:inset 0 0 0 1.5px #c6cfdc; background:#fff; }
+.res.on .res-radio { box-shadow:inset 0 0 0 7px var(--green); }
+.pick-hint { margin-top:10px; font-size:13px; font-weight:600; color:var(--green-deep); }
+.res-top { display:flex; gap:14px; padding:16px 16px 0; }
+.res-img { flex:none; width:76px; height:96px; border-radius:16px; background:#f0f2f4; display:grid; place-items:center; }
+.res-img img { max-width:80%; max-height:84px; }
+.res h3 { font-size:19px; letter-spacing:-.015em; }
+.res h3 { padding-right:30px; }
+.res-doc .res-top { padding:16px; align-items:center; }
+.res-doc .res-img { width:52px; height:52px; border-radius:14px; }
+.res-doc .res-img img { max-height:44px; }
+.res .meta { font-size:13px; color:var(--ink-3); margin-top:2px; }
+.badge { display:inline-block; margin-top:8px; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:4px 8px; border-radius:999px; background:#e9f6ef; color:var(--green-deep); }
+.res-body { padding:12px 16px 16px; }
+.because { font-size:15px; line-height:1.45; }
+.because b { color:var(--green-deep); }
+.fair { margin-top:8px; font-size:14px; line-height:1.45; color:var(--ink-2); padding-left:12px; border-left:2px solid #e3c9a3; }
+.res-foot { display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; }
+.res-foot b { font-size:15px; }
+.res-foot button { font-weight:600; color:var(--green-deep); }
+.group-label { margin-top:26px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
+.mini-res { display:flex; align-items:center; gap:12px; margin-top:10px; padding:12px 14px; border-radius:16px; background:var(--mist); font-size:14px; color:var(--ink-2); }
+.mini-res b { display:block; color:var(--ink); font-size:15px; }
+.mini-res.no { background:#fff; box-shadow:inset 0 0 0 1.5px var(--line); }
+.mini-res .x { flex:none; width:28px; height:28px; border-radius:999px; display:grid; place-items:center; background:#fff; font-size:14px; color:var(--ink-3); }
+.note { margin-top:16px; font-size:13px; line-height:1.45; color:var(--ink-3); }
+/* sheet */
+.sheet { position:absolute; inset:0; z-index:20; display:flex; align-items:flex-end; background:rgb(15 29 58 / .38); opacity:0; pointer-events:none; transition:opacity .25s; }
+.sheet.open { opacity:1; pointer-events:auto; }
+.sheet-in { width:100%; max-height:84%; overflow-y:auto; padding:10px var(--pad) 26px; border-radius:28px 28px 0 0; background:#fff; transform:translateY(30px); transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+.sheet.open .sheet-in { transform:none; }
+.grab { width:40px; height:5px; border-radius:999px; background:var(--line); margin:0 auto 14px; }
+.sheet h3 { font-family:Poppins,sans-serif; font-size:24px; letter-spacing:-.02em; }
+.sk { margin-top:22px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--green-deep); }
+.sheet p { font-size:15px; line-height:1.5; color:var(--ink-2); margin-top:4px; }
+.tl { margin-top:8px; display:grid; gap:8px; }
+.tl div { display:grid; grid-template-columns:92px 1fr; gap:10px; font-size:14px; color:var(--ink-2); }
+.tl b { color:var(--ink); }
+/* send */
+.steps { margin-top:20px; display:grid; gap:12px; }
+.st { display:grid; grid-template-columns:36px 1fr; gap:12px; padding:14px; border-radius:18px; background:var(--mist); font-size:14px; color:var(--ink-2); line-height:1.4; }
+.st i { font-style:normal; width:36px; height:36px; border-radius:999px; background:#fff; display:grid; place-items:center; font-weight:700; color:var(--green-deep); }
+.st b { color:var(--ink); display:block; font-size:15px; }
+.choice { display:flex; align-items:center; gap:12px; margin-top:16px; padding:14px; border-radius:18px; box-shadow:inset 0 0 0 1.5px var(--line); }
+.choice img { width:40px; background:#f0f2f4; border-radius:8px; }
+.done { text-align:center; padding-top:40px; }
+.done .ok { width:72px; height:72px; border-radius:999px; margin:0 auto; display:grid; place-items:center; background:var(--green-deep); color:#fff; box-shadow:0 18px 40px -16px rgb(29 122 81 / .8); }
+.done .ok svg { width:32px; height:32px; }
+.toast { position:absolute; left:var(--pad); right:var(--pad); bottom:100px; z-index:6; padding:12px 14px; border-radius:14px; background:var(--ink); color:#fff; font-size:13px; line-height:1.4; opacity:0; transform:translateY(8px); transition:all .3s; pointer-events:none; }
+.toast.show { opacity:1; transform:none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="top-row">
+      <button class="back" id="back" aria-label="Back" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <span class="sect" id="sect"></span>
+      <span class="close" id="time"></span>
+      <button class="back restart" id="restart" aria-label="Start over" title="Start over" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="dock" id="dock"><button class="cta" id="cta">Continue</button><button class="ghost" id="ghost" hidden></button></div>
+  <div class="toast" id="toast"></div>
+  <div class="sheet" id="sheet"><div class="sheet-in" id="sheetIn"></div></div>
+</div>
+<script>
+(function () {
+  var A = '../assets/';
+  var I = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
+    first: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg>',
+    stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9v6M15 9v6"/></svg>',
+    now: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+    male: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="14" r="6"/><path d="M14.5 9.5 20 4M15 4h5v5"/></svg>',
+    female: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v7M9 19h6"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+    card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+  };
+  var S = {}; // answers
+  var EX = { red:['None of these'], sex:'Male', zones:['Left temple','Right temple'], hist:'Yes, and I stopped', used:['Tablet (finasteride)'], long:'3 to 6 months',
+    why:['Side effects'], fx:['Lower sex drive'], worst:null, gone:'Yes', pref:'On the scalp', avoid:['Lower sex drive'],
+    hl:['None of these'] };
+
+  var SCREENS = [
+    { id:'intro', sect:'Hair loss consultation', p:0, render:function(){ return '' +
+      '<div class="intro-vis"><img src="'+A+'ph/image.svg" width="400" height="240" alt=""></div>' +
+      '<p class="kicker" style="margin-top:18px">With a licensed doctor</p>' +
+      '<h1 class="q">Let&rsquo;s find what fits you.</h1>' +
+      '<div class="promise"><div><i>'+I.clock+'</i><span><b>About 6 minutes</b>Not sure? That&rsquo;s an answer too.</span></div>' +
+      '<div><i>'+I.lock+'</i><span><b>Only your medical team sees it</b>Usually reviewed within an hour.</span></div>' +
+      '<div><i>'+I.card+'</i><span><b>No sign-up, no payment yet</b>You pay only if a doctor approves.</span></div></div>'; },
+      cta:'Start', ok:function(){ return true; } },
+
+    { id:'redflags', sect:'Safety first', p:1, multi:true, render:function(){ return '' +
+      '<p class="kicker">One quick check</p><h2 class="q">Does any of this sound like you?</h2>' +
+      '<p class="help">These need a doctor in person, not an online consultation.</p>' +
+      opts('red',['I&rsquo;m under 18','Round or patchy bald spots','Sudden, heavy loss within weeks, not after starting a treatment','Pain, burning or scarring on the scalp','Lost eyebrows, lashes or beard too'],true) +
+      '<div class="opts"><button class="opt none'+(has('red','None of these')?' on':'')+'" data-k="red" data-v="None of these" data-none>None of these</button></div>'; },
+      ok:function(){ return S.red && S.red.length; },
+      next:function(){ return S.red.indexOf('None of these') < 0 ? 'stop' : 'sex'; } },
+
+    { id:'stop', sect:'Safety first', p:1, render:function(){ var said = (S.red||[]).filter(function(v){return v!=='None of these';}).map(function(v){ return v.replace('I\u2019m','you\u2019re'); }).join(', ').toLowerCase();
+      var minor = has('red','I&rsquo;m under 18');
+      return '<div class="stop-ic">'+I.alert+'</div><h2 class="q" style="margin-top:16px">'+(minor?'This needs a doctor in person.':'This is one for a dermatologist, in person.')+'</h2>' +
+      '<div class="quote"><span>You told us</span>'+(said||'patchy bald spots')+'</div>' +
+      '<p class="help">'+(minor?'Treatment online is for adults. A doctor can look at it with you and a parent or guardian. Nothing was charged.':'This can have a cause that needs your scalp examined. Treating it online could miss it. Nothing was charged.')+'</p>'; },
+      cta:'Save a summary for the doctor', ghost:'Change my answer', ghostGo:'redflags', end:true },
+
+    { id:'sex', sect:'About you', p:2, render:function(){ return '' +
+      '<p class="kicker">About you</p><h2 class="q">Which sex were you registered with at birth?</h2>' +
+      '<div class="opts">'+opt1('sex','Male')+opt1('sex','Female')+'</div>' +
+      '<p class="why">'+I.info+'<span>Some treatments work differently, or aren&rsquo;t suitable, depending on sex. Women get questions of their own.</span></p>'; },
+      auto:true, ok:function(){ return !!S.sex; },
+      next:function(){ return S.sex==='Female' ? 'women' : 'where'; } },
+
+    { id:'women', noteId:'sex', sect:'About you', render:function(){ return '' +
+      '<div class="stop-ic" style="background:var(--mist);color:var(--ink-2)">'+I.info+'</div><h2 class="q" style="margin-top:16px">Women get questions of their own.</h2>' +
+      '<p class="help">Hair loss in women often has other causes, and different treatments. Some options for men are not safe in pregnancy. In the app, this opens its own questionnaire.</p>' +
+      '<p class="help">This prototype follows the men&rsquo;s path. The women&rsquo;s path is in the flow on the page.</p>'; },
+      cta:'Change my answer', ghost:'Start over', ghostGo:'intro', end:true },
+
+    { id:'where', sect:'About you', p:2, render:function(){ return '' +
+      '<h2 class="q q-sm">Where do you notice it?</h2><p class="help">Tap the areas, on your head seen from above.</p>' + HEAD +
+      '<p class="picked" id="picked">'+zonesText()+'</p>' +
+      '<div class="chips" style="justify-content:center">'+['All over','Not sure'].map(function(v){ return '<button class="chip'+(has('zones',v)?' on':'')+'" data-zone="'+v+'">'+v+'</button>'; }).join('')+'</div>'; },
+      ok:function(){ return S.zones && S.zones.length; } },
+
+    { id:'hist', sect:'Your history', p:3, render:function(){ return '' +
+      '<p class="kicker">Your history</p><h2 class="q">Have you treated your hair loss before?</h2>' +
+      '<p class="help">So we don&rsquo;t repeat what didn&rsquo;t work for you.</p>' +
+      '<div class="opts">'+opt1('hist','No, this is my first time',I.first)+opt1('hist','Yes, and I stopped',I.stop)+opt1('hist','Yes, I&rsquo;m on treatment now',I.now)+'</div>'; },
+      auto:true, ok:function(){ return !!S.hist; },
+      next:function(){ if (S.hist.indexOf('stopped') < 0) { toast('This prototype follows someone who stopped. The other paths are in the flow on the page.'); return null; } return 'used'; } },
+
+    { id:'used', sect:'Your history', p:3, multi:true, render:function(){ return '' +
+      '<h2 class="q q-sm">What did you use?</h2><p class="help">Choose all that apply.</p>' +
+      '<div class="tiles">' + tile('used','Tablet (finasteride)','Tablet','finasteride','ph/tablets.svg') + tile('used','Spray (finasteride)','Spray','finasteride','ph/spray.svg') +
+      tile('used','Foam (minoxidil)','Foam or liquid','minoxidil','ph/foam.svg') + tile('used','Tablet (minoxidil)','Tablet','minoxidil','ph/bottle.svg') + '</div>' +
+      '<div class="opts">'+optM('used','Something else')+'</div>' + note('used','Something else','What was it called?','The name on the pack is enough') +
+      '<p class="sub">For how long?</p>' + seg('long',['Under 3 months','3 to 6 months','6 to 12 months','Over a year','Not sure'],['&lt; 3 mo','3&ndash;6 mo','6&ndash;12 mo','1 yr +','Not sure']); },
+      ok:function(){ return S.used && S.used.length && S.long; } },
+
+    { id:'why', sect:'Your history', p:3, multi:true, render:function(){ return '' +
+      '<h2 class="q q-sm">What made you stop?</h2><p class="help">Choose all that apply. Each one leads somewhere different.</p>' +
+      '<div class="opts multi">' + WHY.map(function(w){ return optD('why',w[0],w[1]); }).join('') + '</div>' +
+      note('why','The routine','What got in the way?',null,['Twice a day was too much','Messy or greasy','I kept forgetting'],true) +
+      note('why','Something else','What happened?','In your own words'); },
+      ok:function(){ return S.why && S.why.length && (!has('why','The routine') || !!S.routine); },
+      next:function(){ if (S.whyMost && S.why.indexOf(S.whyMost)<0) S.whyMost=null; return S.why.length>=2 ? 'whymost' : (S.why.indexOf('Side effects') >= 0 ? 'fx' : 'heard'); } },
+
+    { id:'whymost', noteId:'why', sect:'Your history', render:function(){ return '' +
+      '<h2 class="q q-sm">Which mattered most?</h2><p class="help">Your doctor starts from this one.</p>' +
+      '<div class="opts">'+(S.why||[]).map(function(v){ return opt1('whyMost',v); }).join('')+'</div>'; },
+      auto:true, ok:function(){ return !!S.whyMost; },
+      next:function(){ return S.why.indexOf('Side effects') >= 0 ? 'fx' : 'heard'; } },
+
+    { id:'fx', sect:'Your history', multi:true, render:function(){ return '' +
+      '<h2 class="q q-sm">Which side effects did you have?</h2><p class="help">Choose all that apply.</p>' +
+      '<div class="chips">' + fxList().map(function(v){ return chip('fx',v); }).join('') + '</div>' + note('fx','Something else','Describe it','What you felt, and when it started') +
+      '<p class="why">'+I.info+'<span>The list follows what you used.</span></p>'; },
+      ok:function(){ return S.fx && S.fx.length; },
+      next:function(){ if (S.worst && S.fx.indexOf(S.worst)<0) S.worst=null; return S.fx.length>=2 ? 'worst' : 'gone'; } },
+
+    { id:'worst', sect:'Your history', render:function(){ return '' +
+      '<h2 class="q q-sm">Which one bothered you most?</h2>' +
+      '<div class="opts">'+(S.fx||[]).map(function(v){ return opt1('worst',v); }).join('')+'</div>'; },
+      auto:true, ok:function(){ return !!S.worst; } },
+
+    { id:'gone', sect:'Your history', render:function(){ var l=(S.fx||[]).filter(function(v){ return v!=='Something else'; }).map(lower), one=l.length<2; return '' +
+      '<h2 class="q q-sm">'+(one?'Did '+(l[0]||'it')+' go away after you stopped?':'Did these go away after you stopped?')+'</h2>' +
+      (one?'':'<p class="help">'+l.join(', ')+'</p>') +
+      '<div class="opts">'+opt1('gone','Yes'+(one?'':', all of them'))+opt1('gone',one?'Partly':'Some are still there')+opt1('gone','No, '+(one?'it&rsquo;s':'they&rsquo;re')+' still there')+opt1('gone','Not sure')+'</div>' +
+      '<p class="why">'+I.info+'<span>Anything that stayed, or that you&rsquo;re not sure about, is something your doctor sees before anything new is suggested.</span></p>'; },
+      auto:true, ok:function(){ return !!S.gone; } },
+
+    { id:'heard', sect:'Your history', p:3, render:function(){ return '' +
+      '<p class="kicker" style="color:#9fe0bd">Here&rsquo;s what we heard</p>' +
+      '<p class="heard-big">'+heardText()+'</p>' +
+      '<p class="heard-after">That changes what we show you, and your doctor reads it first.</p>' +
+      '<div class="who">'+I.lock+'Only you and your medical team see this</div>' +
+      '<button class="edit" data-go="hist">Something&rsquo;s not right? Edit</button>' +
+      '<label class="note dark"><span class="note-q">Anything else your doctor should know? <em>Optional</em></span>' +
+      '<textarea rows="2" data-note="doctor" placeholder="Anything that didn&rsquo;t fit the questions">'+esc((S.notes||{}).doctor||'')+'</textarea>' +
+      '<span class="note-h">It goes to your doctor. It doesn&rsquo;t change the options shown.</span></label>'; },
+      ok:function(){ return true; } },
+
+    { id:'pref', sect:'Preferences', p:4, render:function(){ return '' +
+      '<p class="kicker">Preferences</p><h2 class="q q-sm">How would you rather treat it?</h2>' +
+      '<div class="tiles">' + tile1('pref','A tablet','A tablet','once a day','ph/tablets.svg') + tile1('pref','On the scalp','On the scalp','once or twice a day','ph/foam.svg') +
+      '<button class="tile wide'+(S.pref==='No preference'?' on':'')+'" data-k="pref" data-v="No preference" data-one><b>No preference</b><span class="tick">'+I.check+'</span></button></div>' +
+      ((S.fx||[]).length ? '<p class="sub">Anything you want to avoid?</p><p class="help" style="margin-top:4px">From your answers. You can change it.</p><div class="chips">' + ['Lower sex drive','Low mood','Scalp irritation','Unwanted body hair'].map(function(v){ return chip('avoid',v); }).join('') + '</div>' : ''); },
+      ok:function(){ return !!S.pref; } },
+
+    { id:'health', sect:'Health', multi:true, render:function(){ return '<p class="kicker">Last part, about a minute</p><h2 class="q q-sm">Do any of these apply to you?</h2><p class="help">Safety checks your doctor needs.</p>' +
+      opts('hl',['Heart or blood pressure condition','Liver or kidney condition','Depression, now or in the past','Prostate condition, or a PSA test planned','I take medication regularly','A partner who is or could get pregnant']) +
+      note('hl','I take medication regularly','Which ones?','Names, and doses if you know them','',true) +
+      (has('hl','Depression, now or in the past')?'<p class="why">'+I.info+'<span>Thoughts of harming yourself right now? Call 112 (999 in the UK). You don&rsquo;t need to finish this first.</span></p>':'') +
+      '<div class="opts"><button class="opt none'+(has('hl','None of these')?' on':'')+'" data-k="hl" data-v="None of these" data-none>None of these</button></div>'; },
+      cta:'See my options', ok:function(){ return S.hl && S.hl.length && (!has('hl','I take medication regularly') || !!((S.notes||{})['hl|I take medication regularly']||'').trim()); },
+      next:function(){ return 'results'; } },
+
+    { id:'results', sect:'Your options', p:6, render:function(){ return results(); }, cta:'Continue with my preference', ok:function(){ return !!S.pick; } },
+
+    { id:'send', sect:'Your options', p:6, render:function(){ var o = PRODUCTS[S.pick]; return '' +
+      '<p class="kicker">Almost there</p><h2 class="q q-sm">Send it to your doctor</h2>' +
+      '<div class="choice"><img src="'+A+o.img+'" alt=""><div><b>'+o.name+'</b><div class="meta" style="font-size:13px;color:var(--ink-3)">'+o.how+' &middot; the doctor confirms the dose</div></div></div>' +
+      '<div class="steps"><div class="st"><i>1</i><span><b>Create your account</b>So your doctor can reach you.</span></div>' +
+      '<div class="st"><i>2</i><span><b>Your doctor reviews</b>Usually within an hour. They can approve, adjust, or ask you a question.</span></div>' +
+      '<div class="st"><i>3</i><span><b>Then you pay</b>Only after approval. Plain, discreet box.</span></div></div>'; },
+      cta:'Create account and send', ok:function(){ return true; } },
+
+    { id:'sent', sect:'Sent', p:7, render:function(){ return '' +
+      '<div class="done"><div class="ok">'+I.check+'</div><h2 class="q" style="margin-top:22px">With your doctor now.</h2>' +
+      '<p class="help">We&rsquo;ll tell you as soon as they reply, usually within an hour.</p></div>' +
+      '<div class="steps"><div class="st"><i>1</i><span><b>Today</b>Your doctor reviews your answers.</span></div><div class="st"><i>2</i><span><b>Week 2</b>A reminder that more shedding can come first.</span></div><div class="st"><i>3</i><span><b>Week 3</b>Your first check-in, under a minute.</span></div></div>'; },
+      cta:'Back to home', end:true }
+  ];
+  var PRODUCTS = {
+    doctor: { name:'Your doctor chooses', how:'From the options that fit your answers', img:'ph/doctor.svg' },
+    foam: { name:'Minoxidil foam', how:'Twice a day, on the scalp', img:'ph/foam.svg', because:'it goes on the scalp, and it does not affect sex drive.', fair:'More hair may fall out in the first weeks. That is common.',
+      tl:[['Weeks 2&ndash;8','More shedding can come first'],['Months 3&ndash;6','If it works, changes start to show'],['Month 12','You and your doctor review']], fx:'Itching or flaking of the scalp. Rarely, dizziness or swelling.' },
+    spray: { name:'Finasteride spray', how:'Once a day, on the scalp', img:'ph/spray.svg', because:'it goes on the scalp, and less of it reaches the body than the tablet.', fair:'It can still affect sex drive, as the tablet did. Your doctor will discuss whether it suits you.',
+      tl:[['Months 3&ndash;6','If it works, changes start to show'],['Month 12','You and your doctor review']], fx:'Scalp irritation. It can affect sex drive or mood. It lowers PSA test results.' },
+    tablet: { name:'Finasteride tablet', how:'One tablet a day', img:'ph/tablets.svg',
+      tl:[['Months 3&ndash;6','If it works, changes start to show'],['Month 12','You and your doctor review']], fx:'It can affect sex drive, erections or mood. It lowers PSA test results.' }
+  };
+  function fxList(){ var u=(S.used||[]).join(' '), fin=/finasteride/.test(u), min=/minoxidil/.test(u), l=[];
+    if (fin || !min) l=l.concat(['Lower sex drive','Erection problems','Low mood or anxiety','Breast tenderness']);
+    if (/Spray|Foam/.test(u) || !fin && !min) l.push('Scalp irritation');
+    if (min) l=l.concat(['Unwanted body hair','Dizziness','Swelling']);
+    if (l.indexOf('Scalp irritation')<0 && min) l.push('Scalp irritation');
+    return l.concat(['Something else']); }
+  function lower(s){ return !s ? s : /^I(\s|&rsquo;|\u2019)/.test(s) ? s : s.charAt(0).toLowerCase()+s.slice(1); }
+  function has(k,v){ v=String(v).replace(/&rsquo;/g,'\u2019'); var x=S[k]; return Array.isArray(x) ? x.indexOf(v)>=0 : x===v; }
+  function opts(k,list){ return '<div class="opts multi">'+list.map(function(v){ return optM(k,v); }).join('')+'</div>'; }
+  function optM(k,v){ return '<button class="opt sq'+(has(k,v)?' on':'')+'" data-k="'+k+'" data-v="'+v+'"><span>'+v+'</span><span class="tick">'+I.check+'</span></button>'; }
+  function opt1(k,v,ic){ return '<button class="opt'+(has(k,v)?' on':'')+'" data-k="'+k+'" data-v="'+v+'" data-one>'+(ic?'<span class="ic">'+ic+'</span>':'')+'<span>'+v+'</span><span class="tick">'+I.check+'</span></button>'; }
+  var WHY=[['Side effects','We&rsquo;ll ask which ones'],['I didn&rsquo;t see results','We&rsquo;ll look at how long you used it'],['More shedding at first','We&rsquo;ll explain what it can mean'],['The routine','We&rsquo;ll ask what got in the way'],['The price','The same active ingredient can cost less'],['It worked, but I stopped anyway','Your doctor sees that it worked'],['Something else','Tell us in a line']];
+  function optD(k,v,sub){ return '<button class="opt sq'+(has(k,v)?' on':'')+'" data-k="'+k+'" data-v="'+v+'"><span>'+v+'<small>'+sub+'</small></span><span class="tick">'+I.check+'</span></button>'; }
+  function cap(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  // A field that opens under one answer. Free text never feeds the match: it goes to the doctor, who reads it first.
+  function note(k,v,q,ph,choices,req){ var id=k+'|'+v, val=(S.notes||{})[id]||''; return '<div class="note" data-note-for="'+id+'"'+(has(k,v)?'':' hidden')+'><span class="note-q">'+q+(req?'':' <em>Optional</em>')+'</span>' +
+      (choices ? '<div class="chips" style="margin-top:10px">'+choices.map(function(c){ return chip1('routine',c); }).join('')+'</div>' : '<textarea rows="2" data-note="'+id+'" placeholder="'+ph+'">'+esc(val)+'</textarea>') +
+      (choices ? '' : '<span class="note-h">'+(req?'Your doctor needs the names to check they are safe together.':'Your doctor reads this first.')+'</span>') + '</div>'; }
+  function chip(k,v){ return '<button class="chip'+(has(k,v)?' on':'')+'" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+has(k,v)+'"><span class="chk">'+I.check+'</span>'+v+'</button>'; }
+  function chip1(k,v){ return '<button class="chip'+(has(k,v)?' on':'')+'" data-k="'+k+'" data-v="'+v+'" data-one aria-pressed="'+has(k,v)+'"><span class="chk">'+I.check+'</span>'+v+'</button>'; }
+  function tile(k,v,t,sub,img){ return '<button class="tile sq'+(has(k,v)?' on':'')+'" data-k="'+k+'" data-v="'+v+'"><img src="'+A+img+'" alt=""><b>'+t+'</b><span>'+sub+'</span><span class="tick">'+I.check+'</span></button>'; }
+  function tile1(k,v,t,sub,img){ return '<button class="tile'+(has(k,v)?' on':'')+'" data-k="'+k+'" data-v="'+v+'" data-one><img src="'+A+img+'" alt=""><b>'+t+'</b><span>'+sub+'</span><span class="tick">'+I.check+'</span></button>'; }
+  function seg(k,vals,labels){ return '<div class="seg">'+vals.map(function(v,i){ return '<button class="'+(S[k]===v?'on':'')+'" data-k="'+k+'" data-v="'+v+'" data-one>'+labels[i]+'</button>'; }).join('')+'</div>'; }
+  function zonesText(){ var z=S.zones||[]; return z.length ? z.join(', ') : 'Nothing selected yet'; }
+  function heardText(){
+    var NAMES={'Tablet (finasteride)':'finasteride tablets','Spray (finasteride)':'finasteride spray','Foam (minoxidil)':'minoxidil foam','Tablet (minoxidil)':'minoxidil tablets','Something else':'something else'};
+    var used=(S.used||['a treatment']).map(function(u){ return NAMES[u]||u; }).join(' and ');
+    var R={'Side effects':'side effects','I didn\u2019t see results':'not seeing results','More shedding at first':'more shedding at first','The routine':'the routine','The price':'the price','Something else':'something else'};
+    var main=S.whyMost||(S.why||[])[0], worked=main==='It worked, but I stopped anyway';
+    var long=(S.long&&S.long!=='Not sure')?' for <b>'+S.long.toLowerCase()+'</b>':'';
+    var t='You used <b>'+used+'</b>'+long+(worked?' and stopped even though <b>it worked</b>':' and stopped because of <b>'+(S.whyMost?R[S.whyMost]:(S.why||[]).filter(function(w){ return R[w]; }).map(function(w){ return R[w]; }).join(', '))+'</b>'+(S.whyMost&&S.why.length>1?' above all':''));
+    if ((S.fx||[]).length) { var w=lower(S.worst||S.fx[0]); t+=': mainly <b>'+w+'</b>, which '+(/^Yes/.test(S.gone)?'went away':S.gone==='Not sure'?'may still be there':/Partly|Some/.test(S.gone)?'partly went away':'is still there'); }
+    return t+'.';
+  }
+  // the match: exclude, rank, explain (same rules as the page)
+  // The match: exclude, rank, explain. Every line on the screen comes from an answer; nothing is fixed to one person.
+  function results(){
+    var fx=S.fx||[], why=S.why||[], used=(S.used||[]).join(' '), hl=S.hl||[];
+    var usedFinTab=/Tablet \(finasteride\)/.test(used), usedSpray=/Spray/.test(used), usedFoam=/Foam/.test(used), usedMinTab=/Tablet \(minoxidil\)/.test(used);
+    var sexFx=fx.some(function(v){ return /sex drive|Erection/.test(v); });
+    var ariFx=fx.some(function(v){ return /sex drive|Erection|Breast|Low mood/.test(v); });
+    var stayed=!/^Yes/.test(S.gone||'Yes');
+    var mood=fx.indexOf('Low mood or anxiety')>=0 || hl.indexOf('Depression, now or in the past')>=0;
+    var excl5=(ariFx&&stayed)||mood;
+    var heart=hl.indexOf('Heart or blood pressure condition')>=0, preg=hl.indexOf('A partner who is or could get pregnant')>=0, psa=hl.indexOf('Prostate condition, or a PSA test planned')>=0;
+    var fxWhy=why.indexOf('Side effects')>=0, early=/Under 3|3 to 6/.test(S.long||''), noRes=has('why','I didn&rsquo;t see results');
+    var avoidSex=(S.avoid||[]).indexOf('Lower sex drive')>=0||sexFx, scalp=S.pref==='On the scalp', tab=S.pref==='A tablet';
+    var onceDay=S.routine==='Twice a day was too much'||S.routine==='I kept forgetting';
+    var USED={foam:usedFoam,spray:usedSpray,tablet:usedFinTab};
+    var cards=[], other=[], no=[], c={};
+    function out(list,k,why){ list.push([k,why]); }
+    // exclude, with the reason
+    if (excl5) { var sx=fx.filter(function(v){ return /sex drive|Erection|Breast/.test(v); }).map(lower), sxt=sx.length>1?sx.slice(0,-1).join(', ')+' and '+sx[sx.length-1]:sx[0];
+      var r5=mood?'Mood changes mean your doctor looks at this first.':S.gone==='Not sure'?'You&rsquo;re not sure '+(sxt||'the side effect')+' went away.':cap(sxt||'the side effect')+(/Some|Partly/.test(S.gone)?' only partly went away.':' did not go away after you stopped.');
+      out(no,'Finasteride tablet',r5); out(no,'Finasteride spray',r5); }
+    else if (preg) out(no,'Finasteride spray','It can pass to a partner through the skin, and it is not safe in pregnancy.');
+    if (heart) out(no,'Minoxidil tablets','You have a heart or blood pressure condition.');
+    out(no,'Dutasteride', (usedFinTab||usedSpray)&&fxWhy ? 'Works like finasteride, more strongly. Not a next step after a side effect from it.' : 'Not offered online. Your doctor can discuss it with you.');
+    // candidates, each with its reasons in the user's terms
+    function add(k){ c[k]={k:k,score:0,because:[],fair:''}; return c[k]; }
+    var foam=add('foam');
+    if (!excl5 && !(preg)) add('spray');
+    if (!excl5) add('tablet');
+    Object.keys(c).forEach(function(k){ var o=c[k], fin=k!=='foam';
+      if (USED[k] && fxWhy && !(sexFx && !stayed && k==='spray')) { delete c[k];
+        out(other, PRODUCTS[k].name, 'You stopped it because of '+lower(S.worst||fx[0]||'a side effect')+'.'); return; }
+      if (USED[k] && why.indexOf('The routine')>=0 && why.length===1 && !(onceDay && k!=='foam')) { delete c[k];
+        out(other, PRODUCTS[k].name, 'You stopped it because '+(S.routine?lower(S.routine):'of the routine')+'.'); return; }
+      if (USED[k]) { // stopped for a reason a switch does not fix: explain instead
+        if (noRes && early) { o.score+=4; o.because.push('3 to 6 months is often too early to judge it'); o.early=true; }
+        if (why.indexOf('More shedding at first')>=0 && k==='foam') { o.score+=4; o.because.push('the shedding you saw is expected in the first weeks, and usually passes'); }
+        if (why.indexOf('The price')>=0) { o.score+=3; o.because.push('a generic has the same active ingredient for less'); }
+        if (why.indexOf('It worked, but I stopped anyway')>=0) { o.score+=4; o.because.push('it worked for you before'); }
+      }
+      if (scalp && k!=='tablet') { o.score+=2; o.because.push('it goes on the scalp'); }
+      if (tab && k==='tablet') { o.score+=2; o.because.push('it is one tablet a day'); }
+      if (onceDay && k!=='foam') { o.score+=1; o.because.push('it is once a day'); }
+      if (!fin && avoidSex) { o.score+=2; o.because.push('it does not affect sex drive'); }
+      if (fin && avoidSex) o.score-=2;
+      if (k==='spray' && usedFinTab && sexFx && !stayed) o.because.push('less of it reaches the body than the tablet');
+      o.fair = !fin ? (USED.foam&&why.indexOf('More shedding at first')>=0 ? 'If shedding lasts beyond 3 months, tell your doctor.' : 'More hair may fall out in the first weeks. That is common.')
+        : (sexFx&&!stayed ? 'It can still affect sex drive, as the tablet did. ' : 'It can affect sex drive in some people. ') + 'Your doctor will discuss whether it suits you.' + (psa?' It lowers PSA results: tell whoever tests you.':'');
+      if (o.early) o.fair = 'Many people need 6 to 12 months to see a change. ' + o.fair;
+      if (!o.because.length) o.because.push(fin?'it is a common option for hereditary hair loss':'it is a common option, used on the scalp');
+    });
+    if (!heart) out(other,'Minoxidil tablets',(scalp?'You prefer something on the scalp. ':'')+'Off-label, with a heart check first.');
+    var list=Object.keys(c).map(function(k){ return c[k]; }).sort(function(a,b){ return b.score-a.score; });
+    if (S.pick && S.pick!=='doctor' && !c[S.pick]) S.pick=null;
+    // facts the doctor checks before anything is approved, said as information
+    var notes=[];
+    if (has('zones','All over')) notes.push('Thinning all over can have other causes, like low iron or thyroid. Your doctor may ask for a blood test first.');
+    if (hl.indexOf('Liver or kidney condition')>=0) notes.push('Your doctor checks your liver or kidney condition before approving anything.');
+    if (hl.indexOf('I take medication regularly')>=0) notes.push('Your doctor checks your medications against each option.');
+    var h = '<p class="kicker">From what you told us</p><h2 class="q q-sm">Options your doctor may consider</h2><p class="help">Your doctor makes the final call, and decides the dose.</p>' +
+      notes.map(function(n){ return '<p class="why">'+I.info+'<span>'+n+'</span></p>'; }).join('') +
+      '<p class="pick-hint">Which would you prefer?</p>';
+    list.forEach(function(o){ var p=PRODUCTS[o.k], b=o.because.slice(0,2).join(', and ');
+      h += '<div class="res'+(S.pick===o.k?' on':'')+'" data-pick="'+o.k+'" role="radio" aria-checked="'+(S.pick===o.k)+'" tabindex="0"><span class="res-radio"></span><div class="res-top"><div class="res-img"><img src="'+A+p.img+'" alt=""></div><div><h3>'+p.name+'</h3><p class="meta">'+p.how+'</p></div></div>' +
+      '<div class="res-body"><p class="because"><b>Because</b> '+b+'.</p><p class="fair">'+o.fair+'</p><div class="res-foot"><b>&euro;XX a month</b><button data-sheet="'+o.k+'">Details</button></div></div></div>'; });
+    h += '<div class="res res-doc'+(S.pick==='doctor'?' on':'')+'" data-pick="doctor" role="radio" aria-checked="'+(S.pick==='doctor')+'" tabindex="0"><span class="res-radio"></span><div class="res-top"><div class="res-img"><img src="'+A+'ph/doctor.svg" alt=""></div><div><h3>Let my doctor choose</h3><p class="meta">From these options, based on your answers</p></div></div></div>';
+    if (other.length) h += '<p class="group-label">Other options</p>' + other.map(function(r){ return '<div class="mini-res"><span class="x">&minus;</span><span><b>'+r[0]+'</b>'+r[1]+'</span></div>'; }).join('');
+    h += '<p class="group-label">Not suggested for you</p><p class="why" style="margin-top:6px">'+I.info+'<span>Your doctor sees why, and can still discuss it.</span></p>' + no.map(function(r){ return '<div class="mini-res no"><span class="x">&times;</span><span><b>'+r[0]+'</b>'+r[1]+'</span></div>'; }).join('');
+    return h;
+  }
+  function sheet(k){ var o=PRODUCTS[k];
+    document.getElementById('sheetIn').innerHTML = '<div class="grab"></div><h3>'+o.name+'</h3><p>'+o.how+'. The doctor confirms the strength.</p>' +
+      '<p class="sk">What to expect</p><div class="tl">'+o.tl.map(function(r){ return '<div><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'; }).join('')+'</div>' +
+      '<p class="sk">Common side effects</p><p>'+o.fx+' The full leaflet comes with it.</p>' +
+      (k==='spray'?'<p class="sk">At home</p><p>It can pass to others by skin contact. Keep it away from a partner who is or could become pregnant, and from children.</p>':'') +
+      '<p class="sk">Price</p><p>&euro;XX a month. A generic and a brand contain the same active ingredient.</p>' +
+      '<button class="cta" style="margin-top:24px" data-choose="'+k+'">I&rsquo;d prefer this one</button><button class="ghost" data-close>Back to options</button>';
+    document.getElementById('sheet').classList.add('open'); }
+  var HEAD = '<div class="head-wrap"><svg viewBox="0 -14 220 268" aria-label="Head seen from above. Tap the areas where you notice thinning." role="group">' +
+    '<defs><radialGradient id="sk" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".7" stop-color="#e2e6eb"/><stop offset="1" stop-color="#d3d9e0"/></radialGradient>' +
+    '<radialGradient id="hr" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#626b78"/><stop offset=".6" stop-color="#4a525e"/><stop offset="1" stop-color="#3b424c"/></radialGradient>' +
+    '<pattern id="strands" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path d="M0 3h6" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/></pattern>' +
+    '<radialGradient id="gl" cx="40%" cy="30%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+    '<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0f1d3a" flood-opacity=".18"/></filter></defs>' +
+    '<ellipse cx="20" cy="132" rx="11" ry="24" fill="#dde2e8"/><ellipse cx="200" cy="132" rx="11" ry="24" fill="#dde2e8"/>' +
+    '<path d="M110 14 C52 14 22 66 22 128 C22 196 60 238 110 238 C160 238 198 196 198 128 C198 66 168 14 110 14Z" fill="url(#sk)" filter="url(#sh)"/>' +
+    '<path d="M110 40 C66 40 40 80 38 128 C36 186 70 226 110 228 C150 226 184 186 182 128 C180 80 154 40 110 40Z" fill="url(#hr)"/>' +
+    '<path d="M110 40 C66 40 40 80 38 128 C36 186 70 226 110 228 C150 226 184 186 182 128 C180 80 154 40 110 40Z" fill="url(#strands)"/>' +
+    '<ellipse cx="96" cy="96" rx="60" ry="46" fill="url(#gl)"/>' +
+    '<path d="M102 10 L110 2 L118 10" fill="none" stroke="#9aa3ad" stroke-width="2" stroke-linecap="round"/><text x="110" y="-4" text-anchor="middle" class="zone-label">FRONT</text>' +
+    '<text x="110" y="251" text-anchor="middle" class="zone-label">BACK</text>' +
+    zone('Hairline','M58 66 Q110 24 162 66 L150 82 Q110 52 70 82 Z') +
+    zone('Left temple','M40 98 Q44 74 58 68 L72 86 Q58 100 52 122 Z') +
+    zone('Right temple','M180 98 Q176 74 162 68 L148 86 Q162 100 168 122 Z') +
+    zone('Top','M74 92 Q110 66 146 92 L148 150 Q110 136 72 150 Z') +
+    '<ellipse class="zone'+(has('zones','Crown')?' on':'')+'" data-zone="Crown" cx="110" cy="186" rx="38" ry="30"><title>Crown</title></ellipse>' +
+    '</svg></div>';
+  function zone(n,d){ return '<path class="zone'+(has('zones',n)?' on':'')+'" data-zone="'+n+'" d="'+d+'"><title>'+n+'</title></path>'; }
+
+  var stage=document.getElementById('stage'), cta=document.getElementById('cta'), ghost=document.getElementById('ghost'), back=document.getElementById('back');
+  var hist=[], cur=0;
+  function byId(id){ for (var i=0;i<SCREENS.length;i++) if (SCREENS[i].id===id) return i; return -1; }
+  function render(dir){
+    var sc=SCREENS[cur];
+    if (sc.id==='where') HEAD = HEAD.replace(/class="zone( on)?" data-zone="([^"]+)"/g, function(m,on,n){ return 'class="zone'+(has('zones',n)?' on':'')+'" data-zone="'+n+'"'; });
+    var el=document.createElement('div'); el.className='screen '+(dir<0?'enter-back':'enter'); el.innerHTML=sc.render();
+    stage.innerHTML=''; stage.appendChild(el);
+    var flow = SCREENS.filter(function(x){ return !x.end && x.id!=='intro'; }), pos = flow.indexOf(sc);
+    document.getElementById('sect').innerHTML = '<b>'+sc.sect+'</b>';
+    var left = pos>=0 ? Math.max(1, Math.round(6*(flow.length-pos)/flow.length)) : 0; // the promise on Home and the intro is 6 minutes
+    document.getElementById('time').textContent = pos>=0 && sc.id!=='results' && sc.id!=='send' ? 'About '+left+' min left' : '';
+    document.getElementById('prog').style.width = sc.id==='sent' ? '100%' : (pos<0 ? 0 : Math.round((pos+1)/flow.length*100))+'%';
+    back.disabled = !hist.length && !(sc.id==='intro' && fromSite);
+    document.getElementById('restart').hidden = sc.id==='intro';
+    document.body.classList.toggle('dark', sc.id==='heard');
+    cta.textContent = sc.cta || 'Continue';
+    cta.className = 'cta' + (sc.id==='intro'||sc.id==='results'||sc.id==='send' ? ' green' : '');
+    ghost.hidden = !sc.ghost; ghost.textContent = sc.ghost || '';
+    document.getElementById('dock').hidden = false; cta.disabled = false;
+    document.getElementById('restart').hidden = true;
+    stage.querySelectorAll('textarea,input').forEach(function(x){ x.readOnly = true; x.tabIndex = -1; });
+    try { parent.postMessage({ type:'consult-screen', id:sc.noteId||sc.id }, '*'); } catch(e){}
+  }
+  function validate(){ cta.disabled = false; }
+  function go(id){ var i=byId(id); if (i<0) return; hist.push(cur); cur=i; render(1); }
+  function next(){
+    var sc=SCREENS[cur];
+    if (sc.id==='sent') { location.href='../home-v3/'; return; }
+    if (sc.id==='stop') { toast('Summary saved. Nothing was charged.'); return; }
+    if (sc.id==='women') { go('sex'); return; }
+    var n = sc.next ? sc.next() : SCREENS[cur+1] && SCREENS[cur+1].id; if (n===null) return;
+    if (n==='stop' || n) go(n);
+  }
+  function toast(t){ var el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){ el.classList.remove('show'); }, 2600); }
+  cta.addEventListener('click', next);
+  ghost.addEventListener('click', function(){ var sc=SCREENS[cur]; if (sc.ghostGo) go(sc.ghostGo); });
+  var fromSite = !!document.referrer && document.referrer.indexOf(location.host)>=0 && document.referrer.indexOf('/consult/')<0 && history.length>1;
+  back.addEventListener('click', function(){ if (!hist.length) { if (fromSite) history.back(); return; } cur=hist.pop(); render(-1); });
+  
+  document.getElementById('sheet').addEventListener('click', function(e){ var c=e.target.closest('[data-choose]'); if (c) { this.classList.remove('open'); return; } if (e.target.id==='sheet' || e.target.closest('[data-close]')) this.classList.remove('open'); });
+  stage.addEventListener('click', function(e){
+    var t=e.target.closest('[data-k],[data-zone],[data-sw],[data-go],[data-sheet],[data-pick]'); if (!t) return;
+    if (t.dataset.sheet) { e.stopPropagation(); sheet(t.dataset.sheet); return; }
+    return; // locked: the example answers stay as they are
+    if (t.dataset.go) { go(t.dataset.go); return; }
+    if (t.dataset.pick) { S.pick=t.dataset.pick; stage.querySelectorAll('.res').forEach(function(r){ r.classList.toggle('on', r===t); }); validate(); return; }
+    if (t.dataset.zone) { S.zones=S.zones||[]; var n=t.dataset.zone, i=S.zones.indexOf(n); var solo=(n==='All over'||n==='Not sure'); if (i<0) { if (solo) S.zones=[n]; else S.zones=S.zones.filter(function(z){ return z!=='All over'&&z!=='Not sure'; }).concat([n]); } else S.zones.splice(i,1); stage.querySelectorAll('[data-zone]').forEach(function(z){ z.classList.toggle('on', S.zones.indexOf(z.dataset.zone)>=0); }); document.getElementById('picked').textContent=zonesText(); validate(); return; }
+    if (t.dataset.sw) { S.health=S.health||{}; S.health[t.dataset.sw]=!S.health[t.dataset.sw]; t.querySelector('.sw').classList.toggle('on'); return; }
+    var k=t.dataset.k, v=t.dataset.v, sc=SCREENS[cur];
+    if (t.hasAttribute('data-one')) {
+      S[k]=v; t.parentNode.querySelectorAll('[data-k="'+k+'"]').forEach(function(b){ b.classList.toggle('on', b===t); });
+      if (sc.auto) { setTimeout(next, 260); return; }
+    } else {
+      var arr=S[k]=S[k]||[];
+      if (t.hasAttribute('data-none')) { S[k]=[v]; }
+      else { var j=arr.indexOf(v); if (j<0) arr.push(v); else arr.splice(j,1); var ni=arr.indexOf('None of these'); if (ni>=0) arr.splice(ni,1); }
+      stage.querySelectorAll('[data-k="'+k+'"]').forEach(function(b){ b.classList.toggle('on', S[k].indexOf(b.dataset.v)>=0); });
+    }
+    stage.querySelectorAll('[data-note-for]').forEach(function(n){ var p=n.dataset.noteFor.split('|'); n.hidden=!has(p[0],p[1]); });
+    if (k==='fx') { if (S.worst && S.fx.indexOf(S.worst)<0) S.worst=null; if (!S.avoid) S.avoid=S.fx.filter(function(f){ return ['Lower sex drive','Low mood or anxiety'].indexOf(f)>=0; }).map(function(f){ return f==='Low mood or anxiety'?'Low mood':f; }); }
+    validate();
+  });
+  stage.addEventListener('input', function(e){ var t=e.target.closest('[data-note]'); if (!t) return; S.notes=S.notes||{}; S.notes[t.dataset.note]=t.value; validate(); });
+  stage.addEventListener('keydown', function(e){ var r=e.target.closest('[data-pick]'); if (r && (e.key==='Enter'||e.key===' ')) { e.preventDefault(); r.click(); } });
+  window.addEventListener('message', function(e){
+    var d=e.data||{};
+    if (d.type==='fill') { S=JSON.parse(JSON.stringify(EX)); S.pick='foam'; render(0); stage.firstChild.className='screen'; }
+    if (d.type==='goto') { var i=byId(d.id); if (i>=0) { hist.push(cur); cur=i; render(1); } }
+  });
+  // deep link for stills on the assignment page: #results shows the example person's options
+  // Locked to one example path: the answers are preset, Continue moves on, Back goes back. Nothing else is clickable.
+  S=JSON.parse(JSON.stringify(EX)); S.pick='foam';
+  var h=(location.hash||'').slice(1);
+  if (h && byId(h)>=0) { cur=byId(h); hist=[0]; }
+  if (h==='results-clean') { cur=byId('results'); hist=[0]; S.pick=null; } // still for the page: nothing preselected
+  render(1);
+})();
+</script>
+</body>
+</html>
